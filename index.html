@@ -96,6 +96,18 @@ nav{border-top:1px solid var(--line)}
 .empty h3{margin:0 0 8px;font-size:21px}
 .empty p{margin:0;color:var(--muted)}
 
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:var(--surface2)}
+.card .noimg{aspect-ratio:1;display:grid;place-items:center;color:var(--muted);background:var(--surface2);font-weight:700}
+.card .body{padding:13px}
+.card h3{margin:0 0 6px;font-size:16px}
+.card .catname{color:var(--muted);font-size:13px;margin-bottom:8px}
+.card .price{font-weight:800;color:var(--brand2)}
+.card .mrp{color:var(--muted);text-decoration:line-through;font-size:13px;margin-left:6px}
+.card .stock{font-size:13px;color:var(--muted);margin-top:6px}
 .services{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:34px 0 8px}
 .service{background:var(--surface);border:1px solid var(--line);border-radius:16px;
   padding:16px;display:flex;gap:13px;align-items:center}
@@ -103,8 +115,32 @@ nav{border-top:1px solid var(--line)}
   display:grid;place-items:center;color:var(--brand2)}
 .service b{display:block;font-size:15px}
 .service span{color:var(--muted);font-size:13px}
-@media(max-width:900px){.services{grid-template-columns:1fr 1fr}}
-@media(max-width:460px){.services{grid-template-columns:1fr}}
+@media(max-width:900px){.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:var(--surface2)}
+.card .noimg{aspect-ratio:1;display:grid;place-items:center;color:var(--muted);background:var(--surface2);font-weight:700}
+.card .body{padding:13px}
+.card h3{margin:0 0 6px;font-size:16px}
+.card .catname{color:var(--muted);font-size:13px;margin-bottom:8px}
+.card .price{font-weight:800;color:var(--brand2)}
+.card .mrp{color:var(--muted);text-decoration:line-through;font-size:13px;margin-left:6px}
+.card .stock{font-size:13px;color:var(--muted);margin-top:6px}
+.services{grid-template-columns:1fr 1fr}}
+@media(max-width:460px){.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:var(--surface2)}
+.card .noimg{aspect-ratio:1;display:grid;place-items:center;color:var(--muted);background:var(--surface2);font-weight:700}
+.card .body{padding:13px}
+.card h3{margin:0 0 6px;font-size:16px}
+.card .catname{color:var(--muted);font-size:13px;margin-bottom:8px}
+.card .price{font-weight:800;color:var(--brand2)}
+.card .mrp{color:var(--muted);text-decoration:line-through;font-size:13px;margin-left:6px}
+.card .stock{font-size:13px;color:var(--muted);margin-top:6px}
+.services{grid-template-columns:1fr}}
 
 footer{margin-top:52px;background:#06382c;color:#dcefe6}
 .foot-in{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:30px;padding:44px 0 32px}
@@ -179,7 +215,7 @@ footer ul a:hover{color:#fff}
   <section class="section" id="products">
     <div class="toolbar">
       <h2 id="productsTitle">All Products</h2>
-      <span class="n">0 products</span>
+      <span class="n" id="productCount">0 products</span>
       <label>Sort by
         <select aria-label="Sort products">
           <option>Featured</option>
@@ -189,7 +225,7 @@ footer ul a:hover{color:#fff}
         </select>
       </label>
     </div>
-    <div class="empty">
+    <div class="grid" id="productGrid"></div><div class="empty" id="emptyState">
       <div class="ic">
         <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg>
       </div>
@@ -294,6 +330,25 @@ footer ul a:hover{color:#fff}
     var f = document.getElementById(id);
     if (f) f.addEventListener('submit', function(e){ e.preventDefault(); });
   });
+
+  // LAGORO products from Supabase (public read, active only via RLS/query)
+  var SB_URL='https://tbtqlayubduzhsxcmgli.supabase.co';
+  var SB_KEY='sb_publishable_SlK9xY02Jv4jO09365Of4g_yu9m2KGF';
+  function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  fetch(SB_URL+'/rest/v1/products?select=*&is_active=eq.true&order=created_at.desc',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}})
+   .then(function(r){return r.json()})
+   .then(function(rows){
+     if(!Array.isArray(rows)) rows=[];
+     document.getElementById('productCount').textContent=rows.length+' products';
+     if(!rows.length) return;
+     document.getElementById('emptyState').style.display='none';
+     document.getElementById('productGrid').innerHTML=rows.map(function(x){
+       var img=x.image_url?'<img src="'+esc(x.image_url)+'" alt="'+esc(x.name)+'">':'<div class="noimg">LAGORO</div>';
+       var mrp=(x.mrp&&Number(x.mrp)>Number(x.price))?'<span class="mrp">\u20B9'+esc(x.mrp)+'</span>':'';
+       var stock=(x.stock!=null)?'<div class="stock">'+(Number(x.stock)>0?'In stock':'Out of stock')+'</div>':'';
+       return '<article class="card">'+img+'<div class="body"><h3>'+esc(x.name)+'</h3><div class="catname">'+esc(x.category||'')+'</div><span class="price">\u20B9'+esc(x.price)+'</span>'+mrp+stock+'</div></article>';
+     }).join('');
+   }).catch(function(){});
   document.getElementById('year').textContent = new Date().getFullYear();
 })();
 </script>
